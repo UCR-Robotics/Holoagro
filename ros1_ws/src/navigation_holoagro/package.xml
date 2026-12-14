@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>navigation_holoagro</name><version>0.1.0</version>
+  <description>Experimental Go2 navigation node.</description>
+  <maintainer email="maintainer@example.org">Project maintainers</maintainer>
+  <license>License to be selected by project owners</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>rospy</depend><depend>std_msgs</depend><depend>geometry_msgs</depend><depend>unity_robotics_demo_msgs</depend>
+</package>

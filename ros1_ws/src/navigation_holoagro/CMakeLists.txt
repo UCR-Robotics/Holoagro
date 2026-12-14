@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.0.2)
+project(navigation_holoagro)
+find_package(catkin REQUIRED COMPONENTS rospy std_msgs geometry_msgs unity_robotics_demo_msgs)
+catkin_package()
+catkin_install_python(PROGRAMS scripts/navigation_holoagro.py DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})

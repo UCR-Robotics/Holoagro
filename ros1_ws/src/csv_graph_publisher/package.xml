@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>csv_graph_publisher</name><version>0.1.0</version>
+  <description>Tree data graph publisher.</description>
+  <maintainer email="maintainer@example.org">Project maintainers</maintainer>
+  <license>License to be selected by project owners</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>rospy</depend><depend>std_msgs</depend><depend>sensor_msgs</depend><depend>cv_bridge</depend>
+</package>
