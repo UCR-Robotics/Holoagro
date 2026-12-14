@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+results/
+ros1_ws/build/
+ros1_ws/devel/
+ros1_ws/install/
+ros1_ws/logs/
+*.pyc
+.DS_Store
