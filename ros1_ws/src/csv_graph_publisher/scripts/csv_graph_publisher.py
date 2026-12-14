@@ -69,11 +69,11 @@ class CSVGraphPublisher:
         tree_id_array = np.array(df['Tree ID'])
         width_array = np.array(df['Width'])
         height_array = np.array(df['Height'])
-        avg_ndvi_array = np.array(df['Average NDVI'])
+        vari = np.array(df['VARI'])
 
         ax.plot(tree_id_array, width_array, label='Width')
         ax.plot(tree_id_array, height_array, label='Height')
-        ax.plot(tree_id_array, avg_ndvi_array, label='Average NDVI')
+        ax.plot(tree_id_array, vari, label='VARI (demonstration value)')
         ax.set_xlabel('Tree ID')
         ax.set_ylabel('Values')
         ax.legend()
