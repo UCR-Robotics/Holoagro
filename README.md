@@ -1,75 +1,77 @@
-# Holoagro reproducibility code (review package)
+# Holoagro
 
-This package contains the project-specific code and one logged Go2 run needed to inspect the navigation and data-display examples. The QR-code implementation is referenced in the paper and remains in its upstream repository.
+Code and data accompanying "Integrating Augmented Reality and Mobile Sensing with Ground and Aerial Robots for Precision Agriculture" (Virtual Reality, Springer). The repository contains the legged-robot navigation node, the data-display nodes with stored demonstration values, the evaluation and plotting scripts, and the logged field run of 12 September 2024. The QR-code implementation is cited in the paper and remains in its upstream repository (see `THIRD_PARTY.md`).
 
 ## Contents
 
 ```text
-holoagro-code-release/
+.
 ├── README.md
+├── LICENSE
 ├── THIRD_PARTY.md
-├── evaluation/
-│   └── evaluate_run.py
+├── requirements-evaluation.txt
 ├── data/
-│   ├── run_2024-09-12-16-38-20.bag
-│   ├── run_2024-09-12-16-38-20.csv
-│   └── tree_data_demo.csv
+│   ├── run_2024-09-12-16-38-20.bag     # logged field run (ROS 1 bag)
+│   ├── run_2024-09-12-16-38-20.csv     # export of all robot_pos and target_pos messages
+│   ├── tree_data_demo.csv              # stored demonstration tree values
+│   └── farm_assesment.png              # background image for the trajectory plot
+├── evaluation/
+│   ├── plot_trajectory.py              # reproduces Figure 8 and the reported stopping errors
+│   └── evaluate_run.py                 # closest-approach and last-distance analysis
 ├── ros1_ws/src/
-│   ├── navigation_holoagro/{CMakeLists.txt,package.xml,scripts/navigation_holoagro.py}
-│   ├── csv_graph_publisher/{CMakeLists.txt,package.xml,scripts/csv_graph_publisher.py}
-│   └── unity_robotics_demo_msgs/{CMakeLists.txt,package.xml,msg/,srv/}
-└── unity/Assets/ROSScripts/{DataRequest.cs,DataSubscriber.cs}
+│   ├── navigation_holoagro/            # Go2 navigation node
+│   ├── csv_graph_publisher/            # demonstration data display node
+│   └── unity_robotics_demo_msgs/       # PosRot and QRPose message definitions
+└── unity/Assets/ROSScripts/
+    ├── DataRequest.cs                  # publishes random demonstration values
+    └── DataSubscriber.cs               # displays the published graph
 ```
 
-The ROS message definitions are included because the navigation node imports `PosRot` and `QRPose`. `DataSubscriber.cs` is included because the displayed graph needs a Unity-side subscriber. This package does not include a complete Unity scene, ROS bridge configuration, Unitree SDK, or robot firmware.
+This repository does not include a complete Unity scene, the ROS bridge configuration, the Unitree SDK, or robot firmware.
 
-## Analyze the recorded run without ROS
+## Reproduce the field results without ROS
 
-Use Python 3 with `numpy`, `matplotlib`, and `rosbags`:
+Use Python 3:
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-evaluation.txt
+cd evaluation
+python plot_trajectory.py
+```
+
+`plot_trajectory.py` reads the bag, prints for each goal where the robot came to rest and its distance from the goal, prints the RMSE over the goals that were reached, and saves the trajectory plot shown in Figure 8. Positions are the robot's own odometry-based estimate registered to the AR world frame; they are not measured with an external reference. The background image is aligned approximately.
+
+`evaluate_run.py` gives a complementary view, reporting the closest approach and the last recorded distance for each goal:
+
+```sh
 python evaluation/evaluate_run.py data/run_2024-09-12-16-38-20.bag --out results
 ```
 
-`results/trajectory.png` plots the recorded robot and target coordinates. `results/goal_errors.csv` has a closest approach and last recorded distance for each target episode. All targets are retained. The script groups small target jitter within 0.2 m but applies **no coordinate offsets**. The CSV in `data/` is a direct export of every `robot_pos` and `target_pos` message in the bag, with bag and header timestamps. These are observational errors. This analysis does not reproduce any previously reported RMSE that relied on filtering or target shifts.
+## Demonstration data display (ROS 1)
 
-## Build and use the ROS 1 examples
-
-The archived navigation and graph nodes are ROS 1 (`rospy`) code. A ROS 1 catkin installation is required, plus `geometry_msgs`, `sensor_msgs`, `std_msgs`, `cv_bridge`, `python3-numpy`, `python3-matplotlib`, `python3-pandas`, and OpenCV Python bindings. Install the external Unitree SDK 2 Python package from its upstream project for hardware use. From this repository root:
+The navigation and graph nodes are ROS 1 (`rospy`) code. A ROS 1 catkin installation is required, plus `geometry_msgs`, `sensor_msgs`, `std_msgs`, `cv_bridge`, `python3-numpy`, `python3-matplotlib`, `python3-pandas`, and OpenCV Python bindings. From the repository root:
 
 ```sh
 cd ros1_ws
 catkin_make
 . devel/setup.bash
-```
-
-To run the graph publisher with the included demonstration table, in a ROS 1 environment:
-
-```sh
 export HOLOAGRO_TREE_CSV="$PWD/../data/tree_data_demo.csv"
 export HOLOAGRO_GRAPH_PNG="$PWD/graph.png"
 roscore
-# In another shell with the same ROS environment and variables:
+# In another shell with the same environment and variables:
 rosrun csv_graph_publisher csv_graph_publisher.py
 ```
 
-Use a **copy** of `tree_data_demo.csv` if publishing new messages: the publisher appends incoming rows. It subscribes to `tree_id`, `tree_width`, `tree_height`, and `avg_ndvi`, and publishes a line graph on `/image_topic/raw` and `/image_topic/compressed`. The included table is demonstration data; its NDVI values are not presented as measured vegetation results. `DataRequest.cs` randomly generates width, height, tree ID, and Avg. NDVI values for display. It does not calculate NDVI from sensor images.
+Use a copy of `tree_data_demo.csv` if you publish new values: the node appends incoming rows to the file. It subscribes to `tree_id`, `tree_width`, `tree_height`, and `vari`, and republishes a line graph every 5 s on `/image_topic/raw` and `/image_topic/compressed`.
 
-For Unity display integration, add the two scripts under `unity/Assets/ROSScripts` to a Unity project containing the Unity Robotics ROS TCP Connector and generated `RosMessageTypes.Std` and `RosMessageTypes.Sensor` types. Configure the connector and a compatible ROS TCP endpoint for the ROS 1 graph node; assign UI buttons and image display objects in the Unity scene. There is no complete scene or prefab in this review package, so these steps require project-specific setup.
+All tree values are demonstration data, not measurements. `tree_data_demo.csv` holds stored values for trees 1 to 28, and `DataRequest.cs` publishes randomly generated width, height, and vegetation-index values with a randomly drawn tree ID. The displayed values are not linked to the robot's navigation goal. The vegetation-index field was labelled "Average NDVI" in the interface shown in Figure 7 of the paper and has been renamed VARI in this release; no NDVI is computed.
 
-## Visualize Trajectory Map with RMSE
-
-To visualize the trajectory of the robot on top of the georeferenced operating map, along with the computation of the RMSE, please use:
-
-```sh
-cd evaluation && python plot_trajectory.py
-```
-
-This command creates a new .png file of the visualisation and outputs the RMSE scores on the terminal window.
+For Unity integration, add the two scripts under `unity/Assets/ROSScripts` to a Unity project with the Unity Robotics ROS TCP Connector, configure a compatible ROS TCP endpoint, and assign the UI buttons (`PublishTreeWidth`, `PublishTreeHeight`, `PublishVari`) and image display objects in the scene.
 
 ## Hardware navigation
 
-`navigation_holoagro.py` is experimental source for a Unitree Go2. It depends on Unitree SDK 2, ROS 1, the custom message package here, and live `rt/sportmodestate` data. The release adds an explicit `send_robot` gate so the node commands zero velocity until an operator sends `std_msgs/Bool(data=True)`. The original archive did not enforce this gate in its control loop. The node has fixed speed and yaw parameters and must be validated in a controlled environment before hardware use. ROS topics are `pos_rot`, `qr_code_pose`, and `send_robot`; it publishes `/robot_qr_holo/robot_pos` and `/robot_qr_holo/target_pos`. The program takes an optional Unitree network interface argument. 
+`navigation_holoagro.py` is experimental code for a Unitree Go2. It depends on Unitree SDK 2 (Python), ROS 1, the message package in this repository, and live `rt/sportmodestate` data. It subscribes to `pos_rot`, `qr_code_pose`, and `send_robot`, and publishes `/robot_qr_holo/robot_pos` and `/robot_qr_holo/target_pos`. It accepts an optional Unitree network interface argument.
+
+This release adds an explicit `send_robot` gate, so the node commands zero velocity until an operator sends `std_msgs/Bool(data=True)`; the version used in the field did not enforce this gate in its control loop. The node uses fixed speed and yaw-rate parameters and must be validated in a controlled environment before use on hardware.
