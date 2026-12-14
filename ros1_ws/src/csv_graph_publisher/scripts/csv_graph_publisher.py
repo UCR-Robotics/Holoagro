@@ -23,14 +23,14 @@ class CSVGraphPublisher:
             'Tree ID': [],
             'Width': [],
             'Height': [],
-            'Average NDVI': []
+            'VARI': []
         }
 
         # Create subscribers
         rospy.Subscriber('tree_id', Int32, self.tree_id_callback)
         rospy.Subscriber('tree_width', Float32, self.tree_width_callback)
         rospy.Subscriber('tree_height', Float32, self.tree_height_callback)
-        rospy.Subscriber('avg_ndvi', Float32, self.avg_ndvi_callback)
+        rospy.Subscriber('vari', Float32, self.vari_callback)
 
     def tree_id_callback(self, msg):
         self.data['Tree ID'].append(msg.data)
@@ -41,8 +41,8 @@ class CSVGraphPublisher:
     def tree_height_callback(self, msg):
         self.data['Height'].append(msg.data)
 
-    def avg_ndvi_callback(self, msg):
-        self.data['Average NDVI'].append(msg.data)
+    def vari_callback(self, msg):
+        self.data['VARI'].append(msg.data)
 
     def publish_graph(self, event):
         # Ensure all lists in self.data are of the same length
@@ -98,7 +98,7 @@ class CSVGraphPublisher:
             'Tree ID': [],
             'Width': [],
             'Height': [],
-            'Average NDVI': []
+            'VARI': []
         }
 
 def main():
