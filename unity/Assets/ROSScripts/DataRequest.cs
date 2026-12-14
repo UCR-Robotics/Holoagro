@@ -11,13 +11,13 @@ public class DataRequest : MonoBehaviour
     ROSConnection ros;
     public string treeWidthTopic = "tree_width";
     public string treeHeightTopic = "tree_height";
-    public string avgNdviTopic = "avg_ndvi";
+    public string variTopic = "vari";
     public string treeIdTopic = "tree_id";
 
     // The float values to publish
     public float treeWidth;
     public float treeHeight;
-    public float avgNdvi;
+    public float vari;
     public int treeId;
 
     private System.Random random = new System.Random();
@@ -28,7 +28,7 @@ public class DataRequest : MonoBehaviour
         ros = ROSConnection.GetOrCreateInstance();
         ros.RegisterPublisher<Float32Msg>(treeWidthTopic);
         ros.RegisterPublisher<Float32Msg>(treeHeightTopic);
-        ros.RegisterPublisher<Float32Msg>(avgNdviTopic);
+        ros.RegisterPublisher<Float32Msg>(variTopic);
         ros.RegisterPublisher<Int32Msg>(treeIdTopic);
     }
 
@@ -56,11 +56,11 @@ public class DataRequest : MonoBehaviour
         ros.Publish(treeIdTopic, treeIdMsg);
     }
 
-    public void PublishAvgNdvi()
+    public void PublishVari()
     {
-        avgNdvi = (float)(random.NextDouble() * (0.95 - 0.6) + 0.6);
-        Float32Msg avgNdviMsg = new Float32Msg(avgNdvi);
-        ros.Publish(avgNdviTopic, avgNdviMsg);
+        vari = (float)(random.NextDouble() * (0.95 - 0.6) + 0.6);
+        Float32Msg variMsg = new Float32Msg(vari);
+        ros.Publish(variTopic, variMsg);
 
         // Set treeId to a random integer between 1 and 28
         treeId = random.Next(1, 29);
